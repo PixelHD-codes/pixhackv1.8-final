@@ -23,10 +23,17 @@ jobs:
           gradle-version: '9.2.0'
 
       - name: Build PixHack v1.8 JAR
+        shell: bash
         run: |
-          MOD_DIR=$(dirname "$(find "$GITHUB_WORKSPACE" -name build.gradle -print -quit)")
+          set -euo pipefail
+          BUILD_FILE=$(find "$GITHUB_WORKSPACE" -name "build.gradle" -print -quit)
+          if [ -z "$BUILD_FILE" ]; then
+            echo "Fehler: Keine build.gradle im Repository gefunden!"
+            exit 1
+          fi
+          MOD_DIR=$(dirname "$BUILD_FILE")
           cd "$MOD_DIR"
-          gradle build
+          gradle build --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/output_jar"
           cp build/libs/*.jar "$GITHUB_WORKSPACE/output_jar/"
           rm -f "$GITHUB_WORKSPACE/output_jar/"*-sources.jar
@@ -36,3 +43,4 @@ jobs:
         with:
           name: pixhack-1.21.11-v1.8-jar
           path: output_jar/*.jar
+          if-no-files-found: error
